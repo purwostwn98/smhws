@@ -672,7 +672,6 @@ HTML;
             foreach ($slotData as $slotKey => $metode) {
                 if (empty($metode) || ! isset(self::jadwalSlots()[$slotKey])) continue;
                 $slot = self::jadwalSlots()[$slotKey];
-                if ($hari === 'sabtu') $metode = 'online';
                 $inserts[] = [
                     'konselor_id' => $konselorId,
                     'hari'        => $hari,

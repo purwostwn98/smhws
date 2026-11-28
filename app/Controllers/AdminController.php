@@ -1789,8 +1789,6 @@ HTML;
             foreach ($slotData as $slotKey => $metode) {
                 if (empty($metode) || ! isset(self::jadwalSlots()[$slotKey])) continue;
                 $slot   = self::jadwalSlots()[$slotKey];
-                // Sabtu hanya boleh offline
-                if ($hari === 'sabtu') $metode = 'offline';
                 $inserts[] = [
                     'konselor_id' => $konselorId,
                     'hari'        => $hari,

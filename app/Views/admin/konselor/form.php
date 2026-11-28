@@ -274,7 +274,7 @@ $hariList     = [
             <i class="ti tabler-calendar-time me-2 text-primary"></i>Jadwal Preferensi Konseling
           </h6>
           <div class="text-muted mt-1" style="font-size:.78rem;">
-            Centang sesi yang tersedia dan pilih modenya. Sabtu hanya tersedia mode Online.
+            Centang sesi yang tersedia dan pilih modenya.
           </div>
         </div>
         <div class="card-body p-0">
@@ -286,11 +286,6 @@ $hariList     = [
                   <?php foreach ($hariList as $hari => $label): ?>
                   <th class="text-center py-3" style="font-size:.8rem;">
                     <?= $label ?>
-                    <?php if ($hari === 'sabtu'): ?>
-                      <div class="mt-1">
-                        <span class="badge bg-label-info" style="font-size:.65rem;">online only</span>
-                      </div>
-                    <?php endif ?>
                   </th>
                   <?php endforeach ?>
                 </tr>
@@ -311,10 +306,8 @@ $hariList     = [
                             onchange="colorizeJadwal(this)">
                       <option value="">—</option>
                       <option value="online" <?= $val === 'online' ? 'selected' : '' ?>>Online</option>
-                      <?php if ($hari !== 'sabtu'): ?>
-                        <option value="offline"  <?= $val === 'offline'  ? 'selected' : '' ?>>Offline</option>
-                        <option value="keduanya" <?= $val === 'keduanya' ? 'selected' : '' ?>>Online & Offline</option>
-                      <?php endif ?>
+                      <option value="offline"  <?= $val === 'offline'  ? 'selected' : '' ?>>Offline</option>
+                      <option value="keduanya" <?= $val === 'keduanya' ? 'selected' : '' ?>>Online & Offline</option>
                     </select>
                   </td>
                   <?php endforeach ?>
