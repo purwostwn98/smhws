@@ -486,6 +486,12 @@ $currentStep = $janji['status'] === 'dibatalkan' ? -1 : array_search($janji['sta
         </div>
       </div>
       <div class="card-body pt-3">
+        <?php if (! empty($janji['jadwal_sebelumnya'])): ?>
+          <div class="p-2 rounded-2 mb-2" style="background:rgba(240,165,0,.12);border-left:3px solid #f0a500;font-size:.8rem;">
+            <div class="fw-semibold" style="color:#1a2b40;"><i class="ti tabler-calendar-repeat me-1"></i>Jadwal konselingmu diubah</div>
+            <div style="color:#555;">Jadwal sebelumnya: <?= esc($janji['jadwal_sebelumnya']) ?>. Mohon konfirmasi kehadiran untuk jadwal baru di bawah ini.</div>
+          </div>
+        <?php endif ?>
         <?php if ($konselorNama): ?>
           <div class="d-flex align-items-center gap-2 mb-2 p-2 rounded-2" style="background:#f4f3ff;font-size:.85rem;">
             <i class="ti tabler-user-check" style="color:#696cff;font-size:1rem;flex-shrink:0;"></i>

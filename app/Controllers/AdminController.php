@@ -900,6 +900,16 @@ HTML;
             return redirect()->to(base_url('admin/janji'))
                 ->with('error', 'Janji tidak ditemukan.');
         }
+        if (! in_array($janji['status'], ['menunggu', 'dikonfirmasi', 'terjadwal'], true)) {
+            return redirect()->to(base_url('admin/janji/' . $id))
+                ->with('error', 'Jadwal tidak dapat diubah untuk konseling yang sedang berlangsung, selesai, atau dibatalkan.');
+        }
+
+        $reschedule = $janji['status'] === 'terjadwal';
+        if ($reschedule && (int) ($janji['jumlah_reschedule'] ?? 0) >= 1) {
+            return redirect()->to(base_url('admin/janji/' . $id))
+                ->with('error', 'Konseling ini sudah pernah di-reschedule. Reschedule hanya dapat dilakukan 1 kali.');
+        }
 
         $post = $this->request->getPost();
 
@@ -926,10 +936,35 @@ HTML;
             'status'            => 'dikonfirmasi',
         ];
 
+        if ($reschedule) {
+            if ($updateData['konselor_id'] === (int) $janji['konselor_id']
+                && $updateData['tanggal_konseling'] === $janji['tanggal_konseling']
+                && substr($jam, 0, 5) === substr((string) $janji['jam_konseling'], 0, 5)) {
+                return redirect()->back()->withInput()
+                    ->with('error', 'Jadwal baru sama dengan jadwal sebelumnya. Ubah tanggal, jam, atau psikolog.');
+            }
+
+            $psikologLama = $janji['konselor_id']
+                ? (new KonselorModel())->withUser()->find((int) $janji['konselor_id'])
+                : null;
+            $jadwalLama = date('d/m/Y', strtotime($janji['tanggal_konseling']))
+                . ' ' . substr((string) $janji['jam_konseling'], 0, 5) . ' WIB'
+                . ($psikologLama ? ' · ' . KonselorModel::namaLengkap($psikologLama) : '');
+
+            // Mahasiswa wajib mengonfirmasi ulang jadwal yang baru
+            $updateData += [
+                'jumlah_reschedule'       => (int) ($janji['jumlah_reschedule'] ?? 0) + 1,
+                'jadwal_sebelumnya'       => mb_substr($jadwalLama, 0, 255),
+                'mahasiswa_konfirmasi_at' => null,
+            ];
+        }
+
         $janjiModel->update($id, $updateData);
 
         return redirect()->to(base_url('admin/janji/' . $id))
-            ->with('success', 'Jadwal konseling berhasil ditetapkan. Menunggu konfirmasi mahasiswa.');
+            ->with('success', $reschedule
+                ? 'Jadwal berhasil di-reschedule. Status kembali Dikonfirmasi; mahasiswa perlu mengonfirmasi kehadiran untuk jadwal baru.'
+                : 'Jadwal konseling berhasil ditetapkan. Menunggu konfirmasi mahasiswa.');
     }
 
     /** POST /admin/janji/batal/:id */

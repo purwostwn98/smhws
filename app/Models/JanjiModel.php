@@ -14,12 +14,12 @@ class JanjiModel extends Model
     protected $allowedFields = [
         'user_id', 'konselor_id',
         'jenis_kelamin', 'usia', 'agama', 'semester',
-        'dosen_pa', 'domisili', 'status_pernikahan',
+        'dosen_pa', 'domisili', 'pekerjaan', 'status_pernikahan',
         'pernah_konseling_smhws', 'metode',
         'jadwal_pilihan', 'konselor_pilihan',
         'tema_konseling', 'keluhan_utama', 'urgensi', 'mulai_keluhan', 'upaya_dilakukan',
         'status', 'tanggal_konseling', 'jam_konseling',
-        'mahasiswa_konfirmasi_at',
+        'mahasiswa_konfirmasi_at', 'jumlah_reschedule', 'jadwal_sebelumnya',
         'lokasi_link', 'catatan_admin',
     ];
 

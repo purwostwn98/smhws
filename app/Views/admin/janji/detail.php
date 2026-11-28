@@ -903,6 +903,12 @@ foreach ($lanjutan_secs as $secKey => $secData):
             Dikonfirmasi mahasiswa: <?= date('d M Y H:i', strtotime($janji['mahasiswa_konfirmasi_at'])) ?>
           </div>
         <?php endif ?>
+        <?php if (! empty($janji['jadwal_sebelumnya'])): ?>
+          <div class="mt-2 text-warning" style="font-size:.78rem;">
+            <i class="ti tabler-calendar-repeat me-1"></i>
+            Sudah di-reschedule. Jadwal sebelumnya: <?= esc($janji['jadwal_sebelumnya']) ?>
+          </div>
+        <?php endif ?>
       </div>
     </div>
     <?php endif ?>
@@ -979,15 +985,23 @@ foreach ($lanjutan_secs as $secKey => $secData):
     </div>
     <?php endif ?>
 
-    <!-- Form Tetapkan Jadwal -->
-    <?php if (in_array($janji['status'], ['menunggu', 'dikonfirmasi'])): ?>
-    <div class="card mb-4" style="border:2px solid #696cff;border-radius:.75rem;box-shadow:0 4px 20px rgba(105,108,255,.15);">
+    <!-- Form Tetapkan Jadwal (untuk Terjadwal: form reschedule, terlipat sampai tombol Reschedule diklik) -->
+    <?php
+    $isReschedule  = $janji['status'] === 'terjadwal';
+    $bisaReschedule = $isReschedule && (int) ($janji['jumlah_reschedule'] ?? 0) < 1;
+    ?>
+    <?php if (in_array($janji['status'], ['menunggu', 'dikonfirmasi']) || $bisaReschedule): ?>
+    <div class="card mb-4 <?= $isReschedule ? 'collapse' : '' ?>" id="formJadwalCard" style="border:2px solid #696cff;border-radius:.75rem;box-shadow:0 4px 20px rgba(105,108,255,.15);">
       <div class="card-header py-3" style="background:linear-gradient(135deg,#696cff 0%,#9155fd 100%);border-radius:.6rem .6rem 0 0;">
         <h6 class="mb-0 fw-bold text-white d-flex align-items-center gap-2">
-          <i class="ti tabler-calendar-plus" style="font-size:1.1rem;"></i>
-          <?= $janji['status'] === 'dikonfirmasi' ? 'Ubah Jadwal & Psikolog' : 'Tetapkan Jadwal & Psikolog' ?>
+          <i class="ti <?= $isReschedule ? 'tabler-calendar-repeat' : 'tabler-calendar-plus' ?>" style="font-size:1.1rem;"></i>
+          <?= $isReschedule ? 'Reschedule Jadwal' : ($janji['status'] === 'dikonfirmasi' ? 'Ubah Jadwal & Psikolog' : 'Tetapkan Jadwal & Psikolog') ?>
         </h6>
-        <div class="text-white mt-1" style="font-size:.75rem;opacity:.85;">Lengkapi form berikut lalu simpan</div>
+        <div class="text-white mt-1" style="font-size:.75rem;opacity:.85;">
+          <?= $isReschedule
+            ? 'Reschedule hanya 1 kali. Setelah disimpan, status kembali Dikonfirmasi dan mahasiswa perlu mengonfirmasi ulang kehadiran.'
+            : 'Lengkapi form berikut lalu simpan' ?>
+        </div>
       </div>
       <div class="card-body pt-4">
         <form action="<?= base_url('admin/janji/proses/' . $janji['id']) ?>" method="post">
@@ -1059,7 +1073,7 @@ foreach ($lanjutan_secs as $secKey => $secData):
 
           <button type="submit" class="btn btn-sm w-100 fw-semibold"
                   style="background:linear-gradient(135deg,#696cff 0%,#9155fd 100%);color:#fff;padding:.55rem;letter-spacing:.01em;">
-            <i class="ti tabler-calendar-check me-1"></i>Tetapkan Jadwal
+            <i class="ti tabler-calendar-check me-1"></i><?= $isReschedule ? 'Simpan Reschedule' : 'Tetapkan Jadwal' ?>
           </button>
         </form>
       </div>
@@ -1091,6 +1105,16 @@ foreach ($lanjutan_secs as $secKey => $secData):
               <i class="ti tabler-player-play me-1"></i>Tandai Berlangsung
             </button>
           </form>
+          <?php if ($bisaReschedule): ?>
+            <button type="button" class="btn btn-outline-warning btn-sm w-100"
+                    data-bs-toggle="collapse" data-bs-target="#formJadwalCard" aria-controls="formJadwalCard" aria-expanded="false">
+              <i class="ti tabler-calendar-repeat me-1"></i>Reschedule
+            </button>
+          <?php else: ?>
+            <button type="button" class="btn btn-outline-secondary btn-sm w-100" disabled>
+              <i class="ti tabler-calendar-repeat me-1"></i>Reschedule (sudah dipakai 1 kali)
+            </button>
+          <?php endif ?>
         <?php endif ?>
 
         <?php if (! in_array($janji['status'], ['selesai', 'dibatalkan'])): ?>
