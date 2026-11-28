@@ -176,12 +176,13 @@ $statusLabel = [
             <th class="px-2 py-2 text-white" style="min-width:180px;">Masalah</th>
             <th class="px-2 py-2 text-white" style="min-width:200px;">Diagnosis Problem Normal Bermasalah</th>
             <th class="px-2 py-2 text-white" style="min-width:200px;">Fokus Intervensi</th>
+            <th class="px-2 py-2 text-white" style="min-width:170px;">Status Penanganan</th>
           </tr>
         </thead>
         <tbody>
           <?php if (empty($rows)): ?>
           <tr>
-            <td colspan="12" class="text-center py-5 text-muted">
+            <td colspan="13" class="text-center py-5 text-muted">
               <i class="ti tabler-database-off d-block mb-2" style="font-size:2.2rem;"></i>
               Tidak ada data untuk filter yang dipilih
             </td>
@@ -277,6 +278,9 @@ $statusLabel = [
                 <?php foreach ($fokusItems as $item): ?><li><?= esc($item) ?></li><?php endforeach ?>
               </ul>
               <?php else: ?><span class="text-muted">—</span><?php endif ?>
+            </td>
+            <td style="white-space:normal;word-break:break-word;">
+              <?= $row['status_penanganan'] !== '' ? esc($row['status_penanganan']) : '<span class="text-muted">—</span>' ?>
             </td>
           </tr>
           <?php endforeach ?>

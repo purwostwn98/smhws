@@ -1471,10 +1471,12 @@ HTML;
             ->select('u.name AS mahasiswa_nama, u.uniid, u.prodi AS mahasiswa_prodi')
             ->select('ku.name AS konselor_name, k.gelar_depan, k.gelar_belakang')
             ->select('hk.diagnosis, hk.intervensi, hk.jam_mulai, hk.jam_selesai')
+            ->select('hk.rekomendasi, hk.instansi_rujukan, ir.nama_instansi')
             ->join('users u', 'u.id = j.user_id')
             ->join('konselor k', 'k.id = j.konselor_id', 'left')
             ->join('users ku', 'ku.id = k.user_id', 'left')
             ->join('hasil_konseling hk', 'hk.janji_id = j.id AND hk.deleted_at IS NULL', 'left')
+            ->join('instansi_rujukan ir', 'ir.id = hk.instansi_rujukan_id', 'left')
             ->where('j.deleted_at IS NULL')
             ->where('u.role', 'mahasiswa')
             ->whereNotIn('j.status', ['menunggu']);
@@ -1533,6 +1535,7 @@ HTML;
                 }
             }
             $row['bobot_sesi'] = $bobot;
+            $row['status_penanganan'] = self::statusPenangananRekap($row);
         }
         unset($row);
 
@@ -1543,6 +1546,25 @@ HTML;
             'konselorList'    => $konselorList,
             'tahunAkdOptions' => $tahunAkdOptions,
         ]);
+    }
+
+    /** Status penanganan dari hasil konseling untuk rekap; Rujukan disertai instansi tujuan bila tercatat. */
+    private static function statusPenangananRekap(array $r): string
+    {
+        $rek    = json_decode((string) ($r['rekomendasi'] ?? ''), true) ?: [];
+        $status = is_string($rek['status'] ?? null) ? $rek['status'] : '';
+        if ($status === '') {
+            return '';
+        }
+        if ($status === 'Lainnya' && ! empty($rek['status_lainnya'])) {
+            return 'Lainnya: ' . $rek['status_lainnya'];
+        }
+        $instansi = trim((string) ($r['nama_instansi'] ?: ($r['instansi_rujukan'] ?? '')));
+        if ($status === 'Rujukan' && $instansi !== '') {
+            return 'Rujukan — ' . $instansi;
+        }
+
+        return $status;
     }
 
     /** GET /admin/rekap-konseling/export — unduh rekap sebagai file Excel */
@@ -1573,10 +1595,12 @@ HTML;
             ->select('u.name AS mahasiswa_nama, u.uniid, u.prodi AS mahasiswa_prodi')
             ->select('ku.name AS konselor_name, k.gelar_depan, k.gelar_belakang')
             ->select('hk.diagnosis, hk.intervensi, hk.jam_mulai, hk.jam_selesai')
+            ->select('hk.rekomendasi, hk.instansi_rujukan, ir.nama_instansi')
             ->join('users u', 'u.id = j.user_id')
             ->join('konselor k', 'k.id = j.konselor_id', 'left')
             ->join('users ku', 'ku.id = k.user_id', 'left')
             ->join('hasil_konseling hk', 'hk.janji_id = j.id AND hk.deleted_at IS NULL', 'left')
+            ->join('instansi_rujukan ir', 'ir.id = hk.instansi_rujukan_id', 'left')
             ->where('j.deleted_at IS NULL')
             ->where('u.role', 'mahasiswa')
             ->whereNotIn('j.status', ['menunggu']);
@@ -1638,6 +1662,7 @@ HTML;
             'J' => 'Masalah',
             'K' => 'Diagnosis Problem Normal Bermasalah',
             'L' => 'Fokus Intervensi',
+            'M' => 'Status Penanganan',
         ];
 
         $headerStyle = [
@@ -1658,7 +1683,7 @@ HTML;
         $sheet->getRowDimension(1)->setRowHeight(30);
 
         // Column widths
-        $colWidths = ['A'=>6,'B'=>28,'C'=>16,'D'=>24,'E'=>12,'F'=>8,'G'=>12,'H'=>32,'I'=>10,'J'=>36,'K'=>40,'L'=>36];
+        $colWidths = ['A'=>6,'B'=>28,'C'=>16,'D'=>24,'E'=>12,'F'=>8,'G'=>12,'H'=>32,'I'=>10,'J'=>36,'K'=>40,'L'=>36,'M'=>30];
         foreach ($colWidths as $col => $w) {
             $sheet->getColumnDimension($col)->setWidth($w);
         }
@@ -1709,9 +1734,10 @@ HTML;
             $sheet->setCellValue('J' . $row, $r['keluhan_utama'] ?? '');
             $sheet->setCellValue('K' . $row, $diagText);
             $sheet->setCellValue('L' . $row, $fokusText);
+            $sheet->setCellValue('M' . $row, self::statusPenangananRekap($r));
 
             // Row style: borders + wrap + valign top
-            $sheet->getStyle('A' . $row . ':L' . $row)->applyFromArray([
+            $sheet->getStyle('A' . $row . ':M' . $row)->applyFromArray([
                 'alignment' => ['vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_TOP, 'wrapText' => true],
                 'borders'   => ['allBorders' => ['borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
                                                  'color'       => ['argb' => 'FFD0D0D0']]],
@@ -1719,7 +1745,7 @@ HTML;
 
             // Alternate row background
             if ($i % 2 === 1) {
-                $sheet->getStyle('A' . $row . ':L' . $row)->getFill()
+                $sheet->getStyle('A' . $row . ':M' . $row)->getFill()
                     ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
                     ->getStartColor()->setARGB('FFF5F7FA');
             }
