@@ -56,6 +56,14 @@ class SkriningController extends BaseController
         }
 
         usort($out, fn($a, $b) => strcmp($b['tanggal'], $a['tanggal']));
+
+        // Skor & kategori tidak ditampilkan ke mahasiswa bila tampilkanSkor = false
+        if (! config('Assessment')->tampilkanSkor) {
+            foreach ($out as &$r) {
+                $r['ringkas'] = '';
+            }
+            unset($r);
+        }
         return $out;
     }
 }

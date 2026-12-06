@@ -11,6 +11,16 @@ use CodeIgniter\Config\BaseConfig;
 class Assessment extends BaseConfig
 {
     /**
+     * Tampilkan skor & kategori ke mahasiswa (halaman hasil, PDF, riwayat)?
+     * false = mahasiswa hanya melihat saran. Skor & kategori tetap dihitung, disimpan,
+     * dan tampil di rekap admin. Ubah ke true untuk menampilkannya lagi.
+     */
+    public bool $tampilkanSkor = false;
+
+    /** Keterangan di halaman hasil & PDF semua assessment. */
+    public string $keteranganHasil = 'Ini merupakan skrining kondisi awal saja, dan hasilnya bukan merupakan diagnosa suatu masalah/gangguan. Oleh karena itu, untuk hasil yang lebih akurat diperlukan asesmen yang lebih lengkap.';
+
+    /**
      * @var array<string, array{nama:string, singkatan:string, deskripsi:string, icon:string, color:string, jumlah_item:string, durasi:string, url:string, aktif:bool}>
      */
     public array $jenis = [

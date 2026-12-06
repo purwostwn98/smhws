@@ -1,4 +1,6 @@
 <?php
+// Skor & kategori disembunyikan dari mahasiswa bila Config\Assessment::$tampilkanSkor = false (hanya saran)
+$tampilSkor = config('Assessment')->tampilkanSkor;
 $labelKat = fn(string $k) => \App\Models\DassAssessmentModel::labelKategori($k);
 $warnaKat = [
     'normal' => '#2d9b6e', 'ringan' => '#0dcaf0', 'sedang' => '#d48f00',
@@ -17,6 +19,7 @@ $tgl = ! empty($hasil['tanggal'])
 
 <p style="font-size:9pt;color:#555;">Tanggal pengisian: <?= $tgl ?></p>
 
+<?php if ($tampilSkor): ?>
 <table style="width:100%;border-collapse:separate;border-spacing:6pt 0;">
   <tr>
     <?php foreach ($desk['subskala'] as $s): ?>
@@ -30,13 +33,13 @@ $tgl = ! empty($hasil['tanggal'])
     <?php endforeach ?>
   </tr>
 </table>
+<?php endif ?>
 
-<div class="box" style="margin-top:12pt;border-left:3pt solid <?= $desk['meta']['border'] ?>;background-color:#f7f7f7;">
+<div class="box" style="margin-top:<?= $tampilSkor ? '12pt' : '4pt' ?>;border-left:3pt solid <?= $desk['meta']['border'] ?>;background-color:#f7f7f7;">
   <div style="font-weight:bold;color:<?= $desk['meta']['color'] ?>;margin-bottom:3pt;">Rekomendasi</div>
   <div style="line-height:1.6;"><?= esc($desk['rekomendasi']) ?></div>
 </div>
 
-<p style="font-size:8.5pt;color:#555;margin-top:14pt;">
-  Hasil ini adalah skrining awal, <b>bukan diagnosis</b>. Untuk penilaian yang akurat, konsultasikan dengan tenaga profesional
-  (psikolog/layanan kesehatan mental).
-</p>
+<div class="box" style="margin-top:12pt;background-color:#eef6fb;border-left:3pt solid #1a5f7a;font-size:9pt;line-height:1.5;">
+  <b>Keterangan:</b> <?= esc(config('Assessment')->keteranganHasil) ?>
+</div>

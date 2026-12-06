@@ -8,6 +8,8 @@ $hasil = $hasil ?? session()->getFlashdata('hasil');
 $desk = \App\Libraries\DassDeskripsi::susun($hasil);
 $dassSubscales = $desk['subskala'];
 $rm = $desk['meta'];
+// Skor & kategori disembunyikan dari mahasiswa bila Config\Assessment::$tampilkanSkor = false (hanya saran)
+$tampilSkor = config('Assessment')->tampilkanSkor;
 ?>
 <div class="container" style="padding-top:7rem;padding-bottom:4rem;">
   <div class="row justify-content-center">
@@ -19,9 +21,10 @@ $rm = $desk['meta'];
 
       <div class="card mb-4 shadow-sm">
         <div class="card-header">
-          <h5 class="card-title mb-0"><i class="ti tabler-brain me-2" style="color:#f0a500;"></i>Hasil Asesmen</h5>
+          <h5 class="card-title mb-0"><i class="ti tabler-brain me-2" style="color:#f0a500;"></i><?= $tampilSkor ? 'Hasil Asesmen' : 'Saran untukmu' ?></h5>
         </div>
         <div class="card-body">
+          <?php if ($tampilSkor): ?>
           <div class="row g-3">
             <?php foreach ($dassSubscales as $s): $interp = $s['interpretasi']; ?>
               <div class="col-md-4">
@@ -44,21 +47,23 @@ $rm = $desk['meta'];
               </div>
             <?php endforeach ?>
           </div>
+          <?php endif ?>
 
-          <div class="mt-3 p-3 rounded-3 d-flex gap-3 align-items-start"
+          <div class="<?= $tampilSkor ? 'mt-3 ' : '' ?>p-3 rounded-3 d-flex gap-3 align-items-start"
             style="background:<?= $rm['bg'] ?>;border-left:3px solid <?= $rm['border'] ?>;">
             <i class="ti <?= $rm['icon'] ?> flex-shrink-0 mt-1" style="font-size:1.3rem;color:<?= $rm['color'] ?>;"></i>
             <div>
               <div class="fw-semibold mb-1" style="font-size:.83rem;color:<?= $rm['color'] ?>;">Rekomendasi</div>
-              <div style="font-size:.82rem;line-height:1.6;color:#444;"><?= $desk['rekomendasi'] ?></div>
+              <div style="font-size:<?= $tampilSkor ? '.82rem' : '.92rem' ?>;line-height:1.65;color:#444;"><?= $desk['rekomendasi'] ?></div>
             </div>
           </div>
         </div>
       </div>
 
-      <p class="text-muted small">
-        Hasil ini adalah skrining awal, <strong>bukan diagnosis</strong>. Untuk penilaian yang akurat, konsultasikan dengan tenaga profesional.
-      </p>
+      <div class="alert alert-info d-flex gap-2 align-items-start mb-3" role="note">
+        <i class="ti tabler-info-circle flex-shrink-0 mt-1"></i>
+        <div style="line-height:1.6;"><?= esc(config('Assessment')->keteranganHasil) ?></div>
+      </div>
 
       <div class="d-flex flex-wrap gap-2 justify-content-center mt-4">
         <a href="<?= esc($urlPdf) ?>" class="btn btn-outline-primary"><i class="ti tabler-download me-1"></i> Unduh PDF</a>
