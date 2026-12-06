@@ -4,7 +4,6 @@ namespace App\Controllers;
 
 use App\Models\JanjiModel;
 use App\Libraries\InventoriMasalahUmum as IMU;
-use App\Models\DassAssessmentModel;
 use App\Models\ImuAssessmentModel;
 use App\Models\FeedbackKonselingModel;
 use App\Models\HasilKonselingModel;
@@ -711,9 +710,8 @@ class JanjiController extends BaseController
             }
         }
 
-        // Asesmen awal: IMU (janji baru) atau DASS (janji lama)
-        $imu  = (new ImuAssessmentModel())->byJanji($id);
-        $dass = $imu ? null : (new DassAssessmentModel())->where('janji_id', $id)->first();
+        // Hasil asesmen awal (IMU/DASS) sengaja tidak dikirim ke halaman mahasiswa:
+        // hanya untuk psikolog & admin.
 
         // Safety screening
         $db = \Config\Database::connect();
@@ -775,8 +773,6 @@ class JanjiController extends BaseController
             'janji'               => $janji,
             'konselorNama'        => $konselorNama,
             'konselorPilihanList' => $konselorPilihanList,
-            'imu'                 => $imu,
-            'dass'                => $dass,
             'safety'              => $safety,
             'feedback'            => $feedback,
             'penanganan'          => $penanganan,
