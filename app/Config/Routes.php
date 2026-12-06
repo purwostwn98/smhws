@@ -16,20 +16,25 @@ $routes->get('learn/(:segment)',  'LearnController::detail/$1');
 $routes->get('psikoedukasi',          'AgendaController::index');
 $routes->get('psikoedukasi/(:num)',   'AgendaController::detail/$1');
 
-// Skrining DASS-21 publik (tanpa login)
-$routes->get('skrining', 'SkriningController::pilih'); // pilih jenis assessment
+// Mental Health Check — wajib login mahasiswa (filter mahasiswa untuk skrining & skrining/*)
+$routes->get('skrining', 'SkriningController::pilih');          // pilih jenis assessment
+$routes->get('skrining/riwayat', 'SkriningController::riwayat'); // riwayat hasil milik mahasiswa
 $routes->group('skrining', ['namespace' => 'App\Controllers\Skrining'], static function ($routes) {
     // DASS-21
-    $routes->get('dass',           'DassController::index');
-    $routes->post('dass/submit',   'DassController::submit');
-    $routes->get('dass/hasil',     'DassController::hasil');
-    $routes->get('dass/hasil/pdf', 'DassController::pdf');
+    $routes->get('dass',                    'DassController::index');
+    $routes->post('dass/submit',            'DassController::submit');
+    $routes->get('dass/hasil',              'DassController::hasil');
+    $routes->get('dass/hasil/pdf',          'DassController::pdf');
+    $routes->get('dass/hasil/(:num)',       'DassController::hasil/$1');
+    $routes->get('dass/hasil/(:num)/pdf',   'DassController::pdf/$1');
 
     // Pola Penggunaan Internet
-    $routes->get('internet',           'InternetController::index');
-    $routes->post('internet/submit',   'InternetController::submit');
-    $routes->get('internet/hasil',     'InternetController::hasil');
-    $routes->get('internet/hasil/pdf', 'InternetController::pdf');
+    $routes->get('internet',                  'InternetController::index');
+    $routes->post('internet/submit',          'InternetController::submit');
+    $routes->get('internet/hasil',            'InternetController::hasil');
+    $routes->get('internet/hasil/pdf',        'InternetController::pdf');
+    $routes->get('internet/hasil/(:num)',     'InternetController::hasil/$1');
+    $routes->get('internet/hasil/(:num)/pdf', 'InternetController::pdf/$1');
 });
 
 // Auth

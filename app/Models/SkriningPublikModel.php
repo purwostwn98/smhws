@@ -11,6 +11,7 @@ class SkriningPublikModel extends Model
     protected $returnType = 'array';
 
     protected $allowedFields = [
+        'user_id',
         'jenis_kelamin', 'semester', 'id_lembaga', 'nama_prodi', 'nama_fakultas',
         'skor_depresi_raw', 'skor_depresi', 'kategori_depresi',
         'skor_anxiety_raw', 'skor_anxiety', 'kategori_anxiety',

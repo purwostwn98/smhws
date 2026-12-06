@@ -120,6 +120,8 @@ class Filters extends BaseFilters
                 'janji/*',
                 'tanya',
                 'tanya/*',
+                'skrining',
+                'skrining/*',
             ],
         ],
         'superadmin' => [

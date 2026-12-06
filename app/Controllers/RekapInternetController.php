@@ -21,6 +21,7 @@ class RekapInternetController extends RekapSkriningController
 
         return view('admin/rekap_skrining/internet_index', [
             'list'        => $list,
+            'mhs'         => $this->petaMahasiswa($list),
             'pager'       => $model->pager,
             'total'       => $model->pager->getTotal(),
             'filters'     => $filters,
@@ -45,7 +46,11 @@ class RekapInternetController extends RekapSkriningController
             'nomor_item'
         );
 
-        return view('admin/rekap_skrining/internet_detail', ['row' => $row, 'jawaban' => $jawaban]);
+        return view('admin/rekap_skrining/internet_detail', [
+            'row'     => $row,
+            'jawaban' => $jawaban,
+            'mhs'     => $this->petaMahasiswa([$row])[$row['user_id']] ?? null,
+        ]);
     }
 
     public function export()
@@ -64,13 +69,15 @@ class RekapInternetController extends RekapSkriningController
         }
 
         $nomor  = array_keys(PolaInternet::BUTIR);
-        $header = array_merge(['No', 'Tanggal', 'Jenis Kelamin', 'Semester', 'Fakultas', 'Program Studi', 'Skor Total', 'Kategori'],
+        $mhs    = $this->petaMahasiswa($rows);
+        $header = array_merge(['No', 'Tanggal', 'NIM', 'Nama', 'Jenis Kelamin', 'Semester', 'Fakultas', 'Program Studi', 'Skor Total', 'Kategori'],
             array_map(fn($n) => 'Butir ' . $n, $nomor));
 
         $baris = [];
         foreach ($rows as $i => $r) {
+            $m       = $mhs[$r['user_id']] ?? null;
             $baris[] = array_merge(
-                [$i + 1, $r['created_at'], $r['jenis_kelamin'], $r['semester'], $r['nama_fakultas'], $r['nama_prodi'],
+                [$i + 1, $r['created_at'], $m['uniid'] ?? '', $m['name'] ?? 'Anonim', $r['jenis_kelamin'], $r['semester'], $r['nama_fakultas'], $r['nama_prodi'],
                  $r['skor_total'], PolaInternet::labelKategori($r['kategori'])],
                 array_map(fn($n) => $jawaban[$r['id']][$n] ?? '', $nomor)
             );

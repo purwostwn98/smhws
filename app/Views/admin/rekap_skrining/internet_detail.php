@@ -15,6 +15,9 @@ $warna = PI::warna($row['kategori']);
 <div class="card shadow-sm mb-4">
   <div class="card-body">
     <div class="row g-3">
+      <div class="col-12"><div class="small text-muted">Mahasiswa</div>
+        <?= $mhs ? '<span class="fw-semibold">' . esc($mhs['name']) . '</span> <span class="text-muted">· ' . esc($mhs['uniid']) . '</span>' : '<span class="text-muted fst-italic">Anonim (isian sebelum login diwajibkan)</span>' ?>
+      </div>
       <div class="col-md-3"><div class="small text-muted">Tanggal</div><?= esc(tanggal_id($row['created_at'], true)) ?></div>
       <div class="col-md-2"><div class="small text-muted">Jenis Kelamin</div><?= $row['jenis_kelamin'] === 'laki-laki' ? 'Laki-laki' : 'Perempuan' ?></div>
       <div class="col-md-2"><div class="small text-muted">Semester</div><?= (int) $row['semester'] ?></div>

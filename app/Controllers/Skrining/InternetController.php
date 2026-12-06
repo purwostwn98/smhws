@@ -16,6 +16,11 @@ class InternetController extends BaseSkriningController
         return 'internet';
     }
 
+    protected function modelHasil(): \CodeIgniter\Model
+    {
+        return new SkriningInternetModel();
+    }
+
     public function index(): string
     {
         $old = $this->oldDataDiri();
@@ -25,6 +30,7 @@ class InternetController extends BaseSkriningController
 
         return view('skrining/internet/index', [
             'prodiPerFakultas' => $this->prodiPerFakultas(),
+            'identitas'        => $this->identitas(),
             'old'              => $old,
         ]);
     }
@@ -61,21 +67,26 @@ class InternetController extends BaseSkriningController
         return redirect()->to(base_url('skrining/internet/hasil'));
     }
 
-    public function hasil()
+    /** Hasil terakhir (tanpa $id) atau hasil dari riwayat milik mahasiswa ($id). */
+    public function hasil(?int $id = null)
     {
-        $hasil = $this->hasilSession();
+        $hasil = $this->ambilHasil($id);
         if (! $hasil) {
-            return redirect()->to($this->urlForm());
+            return $this->hasilTidakAda($id);
         }
 
-        return view('skrining/internet/hasil', ['hasil' => $hasil]);
+        return view('skrining/internet/hasil', [
+            'hasil'       => $hasil,
+            'urlPdf'      => $this->urlPdf($id),
+            'dariRiwayat' => $id !== null,
+        ]);
     }
 
-    public function pdf()
+    public function pdf(?int $id = null)
     {
-        $hasil = $this->hasilSession();
+        $hasil = $this->ambilHasil($id);
         if (! $hasil) {
-            return redirect()->to($this->urlForm());
+            return $this->hasilTidakAda($id);
         }
 
         $html = view('skrining/internet/pdf_content', ['hasil' => $hasil]);

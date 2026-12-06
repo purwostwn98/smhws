@@ -16,6 +16,11 @@ class DassController extends BaseSkriningController
         return 'dass';
     }
 
+    protected function modelHasil(): \CodeIgniter\Model
+    {
+        return new SkriningPublikModel();
+    }
+
     public function index(): string
     {
         $items = (new DassItemModel())->orderBy('nomor')->findAll();
@@ -28,6 +33,7 @@ class DassController extends BaseSkriningController
         return view('skrining/dass/index', [
             'dassItems'        => $items,
             'prodiPerFakultas' => $this->prodiPerFakultas(),
+            'identitas'        => $this->identitas(),
             'old'              => $old,
         ]);
     }
@@ -64,21 +70,26 @@ class DassController extends BaseSkriningController
         return redirect()->to(base_url('skrining/dass/hasil'));
     }
 
-    public function hasil()
+    /** Hasil terakhir (tanpa $id) atau hasil dari riwayat milik mahasiswa ($id). */
+    public function hasil(?int $id = null)
     {
-        $hasil = $this->hasilSession();
+        $hasil = $this->ambilHasil($id);
         if (! $hasil) {
-            return redirect()->to($this->urlForm());
+            return $this->hasilTidakAda($id);
         }
 
-        return view('skrining/dass/hasil', ['hasil' => $hasil]);
+        return view('skrining/dass/hasil', [
+            'hasil'       => $hasil,
+            'urlPdf'      => $this->urlPdf($id),
+            'dariRiwayat' => $id !== null,
+        ]);
     }
 
-    public function pdf()
+    public function pdf(?int $id = null)
     {
-        $hasil = $this->hasilSession();
+        $hasil = $this->ambilHasil($id);
         if (! $hasil) {
-            return redirect()->to($this->urlForm());
+            return $this->hasilTidakAda($id);
         }
 
         $html = view('skrining/dass/pdf_content', [

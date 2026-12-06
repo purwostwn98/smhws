@@ -13,6 +13,7 @@ class SkriningInternetModel extends Model
     protected $returnType = 'array';
 
     protected $allowedFields = [
+        'user_id',
         'jenis_kelamin', 'semester', 'id_lembaga', 'nama_prodi', 'nama_fakultas',
         'skor_total', 'kategori',
     ];

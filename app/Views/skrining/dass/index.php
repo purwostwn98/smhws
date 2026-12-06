@@ -2,7 +2,7 @@
 
 <?= $this->section('title') ?>Mental Health Check<?= $this->endSection() ?>
 
-<?= $this->section('meta_description') ?>Skrining tekanan psikologis secara online tanpa login untuk mahasiswa.<?= $this->endSection() ?>
+<?= $this->section('meta_description') ?>Skrining tekanan psikologis secara online untuk mahasiswa UMS.<?= $this->endSection() ?>
 
 <?= $this->section('extra_css') ?>
 <style>
@@ -75,7 +75,7 @@ if ($e = session()->getFlashdata('error')) $errors[] = $e;
       <div class="text-center mb-5">
         <h2 class="fw-bold mb-2" style="color:var(--smhws-dark);">Mental Health Check</h2>
         <p class="text-muted mb-0">
-          Skrining tekanan psikologis untuk mengenali tingkat depresi, kecemasan, dan stres. Tanpa login, jawabanmu bersifat anonim.
+          Skrining tekanan psikologis untuk mengenali tingkat depresi, kecemasan, dan stres. Hasilnya tersimpan di akunmu dan dijaga kerahasiaannya.
         </p>
       </div>
 

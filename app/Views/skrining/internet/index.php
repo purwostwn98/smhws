@@ -2,7 +2,7 @@
 
 <?= $this->section('title') ?>Pola Penggunaan Internet<?= $this->endSection() ?>
 
-<?= $this->section('meta_description') ?>Skrining pola penggunaan internet secara online tanpa login untuk mahasiswa.<?= $this->endSection() ?>
+<?= $this->section('meta_description') ?>Skrining pola penggunaan internet secara online untuk mahasiswa UMS.<?= $this->endSection() ?>
 
 <?= $this->section('extra_css') ?>
 <style>
@@ -39,7 +39,7 @@ $total = count(PolaInternet::BUTIR);
 
       <div class="text-center mb-5">
         <h2 class="fw-bold mb-2" style="color:var(--smhws-dark);">Pola Penggunaan Internet</h2>
-        <p class="text-muted mb-0">Kenali kebiasaan penggunaan internetmu. Tanpa login, jawabanmu bersifat anonim.</p>
+        <p class="text-muted mb-0">Kenali kebiasaan penggunaan internetmu. Hasilnya tersimpan di akunmu dan dijaga kerahasiaannya.</p>
       </div>
 
       <?php if ($errors): ?>

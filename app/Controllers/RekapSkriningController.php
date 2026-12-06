@@ -27,6 +27,7 @@ class RekapSkriningController extends BaseController
 
         return view('admin/rekap_skrining/index', [
             'list'    => $list,
+            'mhs'     => $this->petaMahasiswa($list),
             'pager'   => $model->pager,
             'total'   => $total,
             'filters' => $filters,
@@ -51,7 +52,11 @@ class RekapSkriningController extends BaseController
             ->orderBy('j.nomor_item')
             ->get()->getResultArray();
 
-        return view('admin/rekap_skrining/detail', ['row' => $row, 'jawaban' => $jawaban]);
+        return view('admin/rekap_skrining/detail', [
+            'row'     => $row,
+            'jawaban' => $jawaban,
+            'mhs'     => $this->petaMahasiswa([$row])[$row['user_id']] ?? null,
+        ]);
     }
 
     /** Kirim CSV sebagai unduhan (BOM UTF-8 agar Excel membaca benar). */
@@ -77,11 +82,13 @@ class RekapSkriningController extends BaseController
         $model = new SkriningPublikModel();
         $this->terapkanFilter($model, $this->filters());
         $rows = $model->orderBy('created_at', 'DESC')->findAll();
+        $mhs  = $this->petaMahasiswa($rows);
 
         $baris = [];
         foreach ($rows as $i => $r) {
+            $m = $mhs[$r['user_id']] ?? null;
             $baris[] = [
-                $i + 1, $r['created_at'], $r['jenis_kelamin'], $r['semester'], $r['nama_fakultas'], $r['nama_prodi'],
+                $i + 1, $r['created_at'], $m['uniid'] ?? '', $m['name'] ?? 'Anonim', $r['jenis_kelamin'], $r['semester'], $r['nama_fakultas'], $r['nama_prodi'],
                 $r['skor_depresi'], DassAssessmentModel::labelKategori($r['kategori_depresi']),
                 $r['skor_anxiety'], DassAssessmentModel::labelKategori($r['kategori_anxiety']),
                 $r['skor_stress'],  DassAssessmentModel::labelKategori($r['kategori_stress']),
@@ -89,7 +96,7 @@ class RekapSkriningController extends BaseController
         }
 
         return $this->kirimCsv(
-            ['No', 'Tanggal', 'Jenis Kelamin', 'Semester', 'Fakultas', 'Program Studi',
+            ['No', 'Tanggal', 'NIM', 'Nama', 'Jenis Kelamin', 'Semester', 'Fakultas', 'Program Studi',
              'Skor Depresi', 'Kategori Depresi', 'Skor Kecemasan', 'Kategori Kecemasan', 'Skor Stres', 'Kategori Stres'],
             $baris,
             'rekap-skrining-dass-' . date('Ymd') . '.csv'
@@ -97,6 +104,21 @@ class RekapSkriningController extends BaseController
     }
 
     // ── Helper ─────────────────────────────────────────────────────────────
+
+    /**
+     * Nama & NIM pengisi untuk baris hasil: [user_id => ['name', 'uniid']].
+     * Baris lama (sebelum login diwajibkan) ber-user_id NULL dan tidak masuk peta (anonim).
+     */
+    protected function petaMahasiswa(array $rows): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', array_column($rows, 'user_id')))));
+        if (! $ids) {
+            return [];
+        }
+        $users = \Config\Database::connect()->table('users')
+            ->select('id, name, uniid')->whereIn('id', $ids)->get()->getResultArray();
+        return array_column($users, null, 'id');
+    }
 
     protected function filters(): array
     {

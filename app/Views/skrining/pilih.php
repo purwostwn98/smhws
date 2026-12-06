@@ -2,13 +2,18 @@
 
 <?= $this->section('title') ?>Mental Health Check<?= $this->endSection() ?>
 
-<?= $this->section('meta_description') ?>Pilih jenis assessment kesehatan mental yang ingin kamu isi secara online tanpa login.<?= $this->endSection() ?>
+<?= $this->section('meta_description') ?>Pilih jenis assessment kesehatan mental yang ingin kamu isi secara online.<?= $this->endSection() ?>
 
 <?= $this->section('content') ?>
 <div class="container" style="padding-top:7rem;padding-bottom:4rem;">
   <div class="text-center mb-5">
     <h2 class="fw-bold mb-2" style="color:var(--smhws-dark);">Mental Health Check</h2>
-    <p class="text-muted mb-0">Pilih jenis assessment yang ingin kamu isi. Tanpa login, jawabanmu bersifat anonim.</p>
+    <p class="text-muted mb-0">Pilih jenis assessment yang ingin kamu isi. Hasilnya tersimpan di akunmu dan dijaga kerahasiaannya: hanya kamu dan tim SMHWS yang dapat melihatnya.</p>
+    <?php if (! empty($jumlahRiwayat)): ?>
+      <a href="<?= base_url('skrining/riwayat') ?>" class="btn btn-label-primary btn-sm mt-3">
+        <i class="ti tabler-history me-1"></i> Lihat Riwayat Hasil (<?= (int) $jumlahRiwayat ?>)
+      </a>
+    <?php endif ?>
   </div>
 
   <div class="row g-4 justify-content-center">
@@ -38,7 +43,7 @@
   </div>
 
   <div class="text-center mt-5">
-    <a href="<?= base_url() ?>" class="btn btn-label-secondary"><i class="ti tabler-arrow-left me-1"></i> Kembali ke Beranda</a>
+    <a href="<?= base_url('dashboard') ?>" class="btn btn-label-secondary"><i class="ti tabler-arrow-left me-1"></i> Kembali ke Dashboard</a>
   </div>
 </div>
 <?= $this->endSection() ?>

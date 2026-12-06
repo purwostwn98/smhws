@@ -297,6 +297,13 @@ $uri        = uri_string();
         </a>
       </li>
 
+      <li class="menu-item <?= str_starts_with($uri, 'skrining') ? 'active' : '' ?>">
+        <a href="<?= base_url('skrining') ?>" class="menu-link">
+          <i class="menu-icon icon-base ti tabler-heart-rate-monitor"></i>
+          <div>Mental Health Check</div>
+        </a>
+      </li>
+
       <li class="menu-header small text-uppercase mt-1">
         <span class="menu-header-text">Akun</span>
       </li>

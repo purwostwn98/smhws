@@ -14,7 +14,7 @@ $rm = $desk['meta'];
     <div class="col-lg-9">
       <div class="text-center mb-5">
         <h2 class="fw-bold mb-2" style="color:var(--smhws-dark);">Hasil Mental Health Check</h2>
-        <p class="text-muted mb-0">Terima kasih sudah mengisi skrining tekanan psikologis.</p>
+        <p class="text-muted mb-0"><?= ! empty($dariRiwayat) ? 'Diisi pada ' . esc(date('d-m-Y H:i', strtotime($hasil['tanggal']))) . ' WIB.' : 'Terima kasih sudah mengisi skrining tekanan psikologis.' ?></p>
       </div>
 
       <div class="card mb-4 shadow-sm">
@@ -61,9 +61,14 @@ $rm = $desk['meta'];
       </p>
 
       <div class="d-flex flex-wrap gap-2 justify-content-center mt-4">
-        <a href="<?= base_url('skrining/dass/hasil/pdf') ?>" class="btn btn-outline-primary"><i class="ti tabler-download me-1"></i> Unduh PDF</a>
-        <a href="<?= base_url('login') ?>" class="btn btn-primary"><i class="ti tabler-calendar-plus me-1"></i> Buat Janji Konseling</a>
-        <a href="<?= base_url('skrining') ?>" class="btn btn-label-secondary">Pilih Assessment Lain</a>
+        <a href="<?= esc($urlPdf) ?>" class="btn btn-outline-primary"><i class="ti tabler-download me-1"></i> Unduh PDF</a>
+        <a href="<?= base_url('janji/buat') ?>" class="btn btn-primary"><i class="ti tabler-calendar-plus me-1"></i> Daftar Konseling</a>
+        <?php if (! empty($dariRiwayat)): ?>
+          <a href="<?= base_url('skrining/riwayat') ?>" class="btn btn-label-secondary"><i class="ti tabler-arrow-left me-1"></i> Kembali ke Riwayat</a>
+        <?php else: ?>
+          <a href="<?= base_url('skrining/riwayat') ?>" class="btn btn-label-secondary"><i class="ti tabler-history me-1"></i> Riwayat Hasil</a>
+          <a href="<?= base_url('skrining') ?>" class="btn btn-label-secondary">Pilih Assessment Lain</a>
+        <?php endif ?>
       </div>
     </div>
   </div>

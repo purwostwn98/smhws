@@ -16,7 +16,7 @@ $jumlah = array_sum($per);
 <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
   <div>
     <h4 class="fw-bold mb-1" style="color:#1a2b40;">Rekap Skrining</h4>
-    <p class="text-muted mb-0" style="font-size:.875rem;">Hasil Mental Health Check (Pola Penggunaan Internet) yang diisi mahasiswa tanpa login.</p>
+    <p class="text-muted mb-0" style="font-size:.875rem;">Hasil Mental Health Check (Pola Penggunaan Internet) yang diisi mahasiswa. Data tanpa nama adalah isian lama, sebelum login diwajibkan (anonim).</p>
   </div>
   <a href="<?= base_url('admin/rekap-skrining/internet/export' . ($queryString ? '?' . $queryString : '')) ?>" class="btn btn-outline-primary d-flex align-items-center gap-2">
     <i class="ti tabler-download"></i>Unduh CSV
@@ -73,6 +73,7 @@ $jumlah = array_sum($per);
           <thead style="background:#f8f9fa;border-bottom:2px solid #e9ecef;">
             <tr>
               <th class="<?= $th ?>" style="<?= $thSt ?>">Tanggal</th>
+              <th class="<?= $th ?>" style="<?= $thSt ?>">Mahasiswa</th>
               <th class="<?= $th ?>" style="<?= $thSt ?>">JK</th>
               <th class="<?= $th ?>" style="<?= $thSt ?>">Smt</th>
               <th class="<?= $th ?>" style="<?= $thSt ?>">Program Studi</th>
@@ -85,6 +86,13 @@ $jumlah = array_sum($per);
             <?php foreach ($list as $r): ?>
               <tr>
                 <td class="px-3 py-3"><?= esc(tanggal_id($r['created_at'], true)) ?></td>
+                <td class="px-3 py-3">
+                  <?php if ($m = $mhs[$r['user_id']] ?? null): ?>
+                    <div class="fw-semibold"><?= esc($m['name']) ?></div><div class="text-muted small"><?= esc($m['uniid']) ?></div>
+                  <?php else: ?>
+                    <span class="text-muted fst-italic">Anonim</span>
+                  <?php endif ?>
+                </td>
                 <td class="px-3 py-3"><?= $r['jenis_kelamin'] === 'laki-laki' ? 'L' : 'P' ?></td>
                 <td class="px-3 py-3"><?= (int) $r['semester'] ?></td>
                 <td class="px-3 py-3"><div><?= esc($r['nama_prodi']) ?></div><div class="text-muted small"><?= esc($r['nama_fakultas']) ?></div></td>
